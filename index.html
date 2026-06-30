@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas de Cursos y Asistencia</title>
+    <!-- Tailwind CSS para el diseño premium -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para los gráficos dinámicos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Barra Superior -->
+    <header class="bg-gradient-to-r from-violet-800 to-indigo-900 text-white py-6 px-4 md:px-8 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Control de Alumnos y Asistencia</h1>
+                <p class="text-violet-200 text-sm mt-1">Reportes estadísticos y consulta rápida de matriculados (Actualizado)</p>
+            </div>
+            <div class="bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm border border-white/20 text-center">
+                <span class="text-xs uppercase tracking-wider text-violet-200 block font-semibold">Total General Inscritos</span>
+                <span class="text-2xl font-bold" id="total-inscritos">40</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- SECCIÓN IZQUIERDA: GRÁFICOS (Lg: 7 columnas) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Tarjetas de Resumen Rápido -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">Nueva Alianza</span>
+                    <span class="text-xl font-bold text-violet-700 mt-2">23 Alumnos</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">ETE 5</span>
+                    <span class="text-xl font-bold text-indigo-600 mt-2">12 Alumnos</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">Panorama Bíblico</span>
+                    <span class="text-xl font-bold text-amber-500 mt-2">3 Alumnos</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">Compartiendo Fe</span>
+                    <span class="text-xl font-bold text-emerald-500 mt-2">2 Alumnos</span>
+                </div>
+            </div>
+
+            <!-- Gráfico 1: Cantidad de Inscritos por Curso -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-slate-700 text-base md:text-lg">Inscritos por Curso</h2>
+                    <span class="text-xs bg-violet-100 text-violet-700 font-semibold px-2.5 py-1 rounded-full">Global</span>
+                </div>
+                <div class="relative h-[250px] md:h-[300px]">
+                    <canvas id="chartCursos"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico 2: Asistencia Mi Nueva Alianza con Dios -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="font-bold text-slate-700 text-base md:text-lg">Análisis de Asistencia (1ra Clase)</h2>
+                        <p class="text-xs text-slate-400">Curso: Mi Nueva Alianza Con Dios</p>
+                    </div>
+                    <div class="flex gap-4 text-xs font-medium self-start md:self-center">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 block"></span> Asistió (X)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-300 block"></span> No asistió</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5 relative h-[180px]">
+                        <canvas id="chartAsistencia"></canvas>
+                    </div>
+                    <div class="md:col-span-7 space-y-4">
+                        <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                            <div class="flex justify-between items-center text-emerald-800">
+                                <span class="text-xs font-semibold uppercase">Asistencia Confirmada</span>
+                                <span class="text-lg font-bold" id="porcentaje-asistencia">52.2%</span>
+                            </div>
+                            <p class="text-xs text-emerald-700 mt-1">12 de 23 inscritos asistieron a la primera sesión de clases.</p>
+                        </div>
+                        <div class="p-3 bg-slate-100 rounded-lg border border-slate-200">
+                            <div class="flex justify-between items-center text-slate-700">
+                                <span class="text-xs font-semibold uppercase">Pendientes / Inasistencias</span>
+                                <span class="text-lg font-bold">47.8%</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">11 de 23 inscritos no cuentan con marca de asistencia en la primera clase.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECCIÓN DERECHA: SELECCIÓN E INSCRITOS INTERACTIVOS (Lg: 5 columnas) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex-1 flex flex-col min-h-[500px]">
+                <h2 class="font-bold text-slate-700 text-lg mb-1">Explorador de Alumnos</h2>
+                <p class="text-xs text-slate-400 mb-4">Haz clic en un curso para listar a sus inscritos y filtrar de forma dinámica.</p>
+
+                <!-- Selector de Cursos (Estilo de botones / píldoras táctiles) -->
+                <div class="grid grid-cols-2 gap-2 mb-4" id="course-selector-container">
+                    <button onclick="selectCourse('Mi Nueva Alianza Con Dios')" id="btn-nueva-alianza" class="course-btn text-left p-3 rounded-xl border-2 transition-all duration-200 focus:outline-none">
+                        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide">Curso</span>
+                        <span class="block text-xs md:text-sm font-bold truncate">Mi Nueva Alianza</span>
+                        <span class="inline-block mt-1 text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold" id="badge-nueva-alianza">0</span>
+                    </button>
+                    <button onclick="selectCourse('ETE 5')" id="btn-ete5" class="course-btn text-left p-3 rounded-xl border-2 transition-all duration-200 focus:outline-none">
+                        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide">Curso</span>
+                        <span class="block text-xs md:text-sm font-bold truncate">ETE 5</span>
+                        <span class="inline-block mt-1 text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold" id="badge-ete5">0</span>
+                    </button>
+                    <button onclick="selectCourse('Compartiendo mi fe')" id="btn-compartiendo" class="course-btn text-left p-3 rounded-xl border-2 transition-all duration-200 focus:outline-none">
+                        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide">Curso</span>
+                        <span class="block text-xs md:text-sm font-bold truncate">Compartiendo mi fe</span>
+                        <span class="inline-block mt-1 text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold" id="badge-compartiendo">0</span>
+                    </button>
+                    <button onclick="selectCourse('Panorama Bíblico')" id="btn-panorama" class="course-btn text-left p-3 rounded-xl border-2 transition-all duration-200 focus:outline-none">
+                        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide">Curso</span>
+                        <span class="block text-xs md:text-sm font-bold truncate">Panorama Bíblico</span>
+                        <span class="inline-block mt-1 text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold" id="badge-panorama">0</span>
+                    </button>
+                </div>
+
+                <!-- Buscador rápido dentro del curso seleccionado -->
+                <div class="relative mb-4">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <!-- Icono Buscar (Lupa) -->
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </span>
+                    <input type="text" id="search-input" onkeyup="filterStudents()" placeholder="Buscar alumno por nombre..." class="pl-9 pr-4 py-2 w-full text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 transition-all duration-150">
+                </div>
+
+                <!-- Contenedor de la lista de Alumnos -->
+                <div class="flex-1 overflow-y-auto max-h-[350px] border border-slate-100 rounded-xl bg-slate-50/50 p-2" id="students-container">
+                    <!-- Los alumnos se inyectarán de forma dinámica aquí -->
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
+                    <span>* Los nombres y estados provienen exactamente de la lista original.</span>
+                    <span class="font-medium text-slate-500">Filtrando: <b id="current-course-label" class="text-violet-600 font-bold">Todos</b></span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-8 mt-12 text-center text-xs text-slate-400">
+        <p>&copy; 2026 Registro de Asistencias y Alumnos. Datos procesados e integrados de forma segura.</p>
+    </footer>
+
+    <script>
+        // Los datos extraídos fielmente de la imagen suministrada (image_70897e.png)
+        // Se omiten las filas vacías que carecen de nombre.
+        const dataset = [
+            { id: 1, name: "Alejandro Cienfuegos", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 2, name: "Alvila Ayala Durán", course: "Mi Nueva Alianza Con Dios", attended: true }, // ACTUALIZADO (Ahora tiene x)
+            { id: 3, name: "América Rueda", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 4, name: "Ana Arteaga", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 5, name: "Andre Velasquez", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 6, name: "Andrea Priscila Bustamante Rom", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 7, name: "Biron Espinal Estela", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 8, name: "Carmen Huaman", course: "ETE 5", attended: false },
+            { id: 9, name: "Charito Hernandez", course: "ETE 5", attended: false },
+            { id: 10, name: "Christian Choquehuanca", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 11, name: "Dalia Egoavil Cuellar", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 12, name: "Danitza Venegas Diaz", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 13, name: "David Meneses", course: "ETE 5", attended: false },
+            { id: 14, name: "Eduardo Martinez Torres", course: "Compartiendo mi fe", attended: false },
+            { id: 15, name: "Elizabeth Vicente Ramos", course: "Compartiendo mi fe", attended: false },
+            { id: 16, name: "Fiorella Silvera Llufire", course: "Panorama Bíblico", attended: false },
+            { id: 17, name: "Ismael Diaz León", course: "ETE 5", attended: false },
+            { id: 18, name: "Jacqueline Yacñac", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 19, name: "Javier Mayorga", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 20, name: "Jesenia Neira", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 21, name: "Jorge Santos", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 22, name: "José Villavicencio", course: "ETE 5", attended: false },
+            { id: 23, name: "Julio Quispe", course: "ETE 5", attended: false },
+            { id: 24, name: "Luis Cienfuegos", course: "ETE 5", attended: false },
+            { id: 25, name: "Luisa Rojas Diaz", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 26, name: "Mabel Arias", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 27, name: "Maria Tineo", course: "ETE 5", attended: false },
+            { id: 28, name: "Maritza Mnedoza", course: "Panorama Bíblico", attended: false },
+            { id: 29, name: "Marquez Jeanette", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 30, name: "Merly Mori Santillán", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 31, name: "Milagros Salas", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 32, name: "Mishelle Viera Flores", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 33, name: "Nicollete Paniagua", course: "ETE 5", attended: false },
+            { id: 34, name: "Ruby Crispin", course: "ETE 5", attended: false },
+            { id: 35, name: "Stefano Cuya Salcedo", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 36, name: "Stephany Chiroque", course: "Panorama Bíblico", attended: false },
+            { id: 37, name: "Victoria Moreno", course: "ETE 5", attended: false },
+            { id: 38, name: "Ximena Mendoza Rojas", course: "Mi Nueva Alianza Con Dios", attended: true },
+            { id: 39, name: "Yolanda Farfan", course: "Mi Nueva Alianza Con Dios", attended: false },
+            { id: 40, name: "Yudith Loja Diaz", course: "ETE 5", attended: false }
+        ];
+
+        let selectedCourse = 'Mi Nueva Alianza Con Dios'; // Por defecto iniciamos mostrando este
+        let myChart1, myChart2;
+
+        // Al iniciar la ventana
+        window.onload = function() {
+            initBadges();
+            selectCourse('Mi Nueva Alianza Con Dios');
+            renderCharts();
+        };
+
+        // Rellenar las insignias de conteo en los botones
+        function initBadges() {
+            const counts = {};
+            dataset.forEach(student => {
+                counts[student.course] = (counts[student.course] || 0) + 1;
+            });
+            
+            document.getElementById('badge-nueva-alianza').textContent = counts['Mi Nueva Alianza Con Dios'] || 0;
+            document.getElementById('badge-ete5').textContent = counts['ETE 5'] || 0;
+            document.getElementById('badge-compartiendo').textContent = counts['Compartiendo mi fe'] || 0;
+            document.getElementById('badge-panorama').textContent = counts['Panorama Bíblico'] || 0;
+            document.getElementById('total-inscritos').textContent = dataset.length;
+        }
+
+        // Selección de curso activa
+        function selectCourse(courseName) {
+            selectedCourse = courseName;
+            document.getElementById('current-course-label').textContent = courseName;
+            document.getElementById('search-input').value = ''; // Limpiar buscador
+
+            // Actualizar diseño de botones
+            const buttonMap = {
+                'Mi Nueva Alianza Con Dios': { id: 'btn-nueva-alianza', active: 'border-violet-600 bg-violet-50/50 text-violet-900', normal: 'border-slate-200 bg-white hover:bg-slate-50' },
+                'ETE 5': { id: 'btn-ete5', active: 'border-indigo-600 bg-indigo-50/50 text-indigo-900', normal: 'border-slate-200 bg-white hover:bg-slate-50' },
+                'Compartiendo mi fe': { id: 'btn-compartiendo', active: 'border-emerald-600 bg-emerald-50/50 text-emerald-900', normal: 'border-slate-200 bg-white hover:bg-slate-50' },
+                'Panorama Bíblico': { id: 'btn-panorama', active: 'border-amber-600 bg-amber-50/50 text-amber-900', normal: 'border-slate-200 bg-white hover:bg-slate-50' }
+            };
+
+            Object.keys(buttonMap).forEach(key => {
+                const btn = document.getElementById(buttonMap[key].id);
+                if (key === courseName) {
+                    btn.className = `course-btn text-left p-3 rounded-xl border-2 transition-all duration-200 focus:outline-none ${buttonMap[key].active}`;
+                } else {
+                    btn.className = `course-btn text-left p-3 rounded-xl border-2 transition-all duration-200 focus:outline-none ${buttonMap[key].normal}`;
+                }
+            });
+
+            renderStudents();
+        }
+
+        // Mostrar los alumnos correspondientes al curso y el buscador
+        function renderStudents() {
+            const container = document.getElementById('students-container');
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            
+            // Filtrar datos
+            const filtered = dataset.filter(student => 
+                student.course === selectedCourse && 
+                student.name.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-center text-slate-400">
+                        <svg class="h-10 w-10 mb-2 stroke-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="text-sm font-semibold">No se encontraron inscritos</p>
+                        <p class="text-xs">Prueba escribiendo otro nombre o criterio.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(student => {
+                const attendedText = student.attended 
+                    ? '<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 flex items-center gap-1">✓ Asistió (X en tabla)</span>' 
+                    : '<span class="text-[10px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md flex items-center gap-1">Sin asistencia</span>';
+
+                return `
+                    <div class="flex items-center justify-between p-3 mb-2 bg-white rounded-xl shadow-sm border border-slate-100/80 transition-all hover:translate-x-1 duration-150">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs uppercase ${student.attended ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                ${student.name.charAt(0)}
+                            </div>
+                            <div>
+                                <span class="font-semibold text-sm text-slate-700 block leading-tight">${student.name}</span>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${student.course}</span>
+                            </div>
+                        </div>
+                        <div>
+                            ${attendedText}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Función para disparar en tiempo real la búsqueda
+        // Para asegurar adaptabilidad móvil, se enlaza directamente al evento 'keyup' y 'input'
+        function filterStudents() {
+            renderStudents();
+        }
+
+        // Inicializar y renderizar los gráficos de Chart.js
+        function renderCharts() {
+            // Datos del Gráfico 1 (Inscritos por curso)
+            const ctx1 = document.getElementById('chartCursos').getContext('2d');
+            myChart1 = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Mi Nueva Alianza', 'ETE 5', 'Panorama Bíblico', 'Compartiendo mi fe'],
+                    datasets: [{
+                        label: 'Número de Alumnos Matriculados',
+                        data: [23, 12, 3, 2],
+                        backgroundColor: [
+                            'rgba(124, 58, 237, 0.85)', // Violeta
+                            'rgba(79, 70, 229, 0.85)',  // Indigo
+                            'rgba(245, 158, 11, 0.85)', // Ámbar
+                            'rgba(16, 185, 129, 0.85)'  // Esmeralda
+                        ],
+                        borderColor: [
+                            '#7c3aed',
+                            '#4f46e5',
+                            '#f59e0b',
+                            '#10b981'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            padding: 12,
+                            backgroundColor: '#1e293b',
+                            titleFont: { size: 13, weight: 'bold' },
+                            bodyFont: { size: 12 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f1f5f9'
+                            },
+                            ticks: {
+                                font: { size: 11 }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: { size: 11, weight: 'bold' }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Datos del Gráfico 2 (Asistencia de Mi Nueva Alianza Con Dios)
+            // 12 Alumnos con X (Asistieron)
+            // 11 Alumnos en blanco (No asistieron)
+            const ctx2 = document.getElementById('chartAsistencia').getContext('2d');
+            myChart2 = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Asistió (X)', 'No asistió'],
+                    datasets: [{
+                        data: [12, 11], // Actualizado a 12 de asistencia con Alvila Ayala Durán
+                        backgroundColor: [
+                            '#10b981', // Verde Esmeralda
+                            '#cbd5e1'  // Gris Slate
+                        ],
+                        hoverOffset: 4,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            padding: 12,
+                            backgroundColor: '#1e293b',
+                            titleFont: { size: 13, weight: 'bold' },
+                            bodyFont: { size: 12 },
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = 23;
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return ` Alumnos: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
